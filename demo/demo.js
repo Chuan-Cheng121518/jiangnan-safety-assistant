@@ -93,4 +93,4 @@ const resetDemo=node('button','模拟同题重置');resetDemo.onclick=()=>{categ
 const resetEvidence=node('p');resetEvidence.id='reset-evidence';document.querySelector('nav').after(resetEvidence);
 const loopDemo=node('button','模拟循环类目');loopDemo.onclick=()=>{loopCategoryDemo=true;location.hash=BASE+'practiceCenter';categoryHome();};document.querySelector('nav').append(loopDemo);
 const paperDemo=node('button','100题整卷收录演示');paperDemo.onclick=()=>mockPaperDemo();document.querySelector('nav').append(paperDemo);
-practice();mountAssistant(window,{demo:true});
+practice();mountAssistant(window,{demo:true,supportImages:{wechat:'/assets/sponsor/wechat.png',alipay:'/assets/sponsor/alipay.jpg'}});

@@ -1,6 +1,6 @@
 # 江南大学实验室安全学习助手
 
-**⭐ 如果这个项目帮到了你，欢迎点一下页面右上角的 Star，方便以后找到更新，也给作者继续整理题库、维护脚本添一份动力。感谢你的支持！**
+**⭐ 如果这个项目帮到了你，欢迎点一下右上角的 Star，方便以后找到更新。** · **[☕ 请作者喝杯奶茶](#support)**
 
 > 江南大学实验室安全考试与学习辅助脚本（非官方）。内置 5099 道综合题库与参考答案、20 个课程小节的 37 道习题，支持查题、错题复习、课程答题提交和考试答案辅助填入。
 
@@ -8,7 +8,7 @@
 
 **Jiangnan University Lab Safety Assistant** is an unofficial Tampermonkey userscript for laboratory safety study and exam preparation on `jnlab.jiangnan.edu.cn`. It includes a readable question bank with reference answers, course exercises, local review tools and assisted answer selection. Historical answers may be outdated or conflicting; exam submission remains under the user's control.
 
-当前版本：`v0.5.5`。完整发布包含源码、5099 道综合题库、20 个课程小节的 37 道考核题与答案，以及可直接安装的用户脚本。
+当前版本为 `v0.5.6`。完整发布包含源码、5099 道综合题库、20 个课程小节的 37 道考核题与答案，以及可直接安装的用户脚本。
 
 **[安装最新版脚本](https://github.com/Chuan-Cheng121518/jiangnan-safety-assistant/releases/latest/download/jiangnan-safety-assistant.user.js)** · **[查看版本发布](https://github.com/Chuan-Cheng121518/jiangnan-safety-assistant/releases)**
 
@@ -62,7 +62,7 @@
 
 1. 在 Edge、Chrome 等兼容浏览器中安装 [Tampermonkey](https://www.tampermonkey.net/)。
 2. 打开上方安装链接；如果浏览器只下载文件，在 Tampermonkey 编辑器里粘贴 `.user.js` 全部内容并保存。
-3. 登录 [江南实验室安全平台](https://jnlab.jiangnan.edu.cn/front/)，刷新页面，右下角助手应显示 `v0.5.5`。
+3. 登录 [江南实验室安全平台](https://jnlab.jiangnan.edu.cn/front/)，刷新页面，右下角助手应显示 `v0.5.6`。
 4. 批量处理小节：进入“教育培训中心 → 学习中心”，点击助手的“一键答题并提交 20 个小节”，保持页面打开。
 
 已有旧版时，先导出完整题库备份，再**更新原脚本**，保留原脚本的名称和命名空间，不先卸载。不要同时启用两个版本。
@@ -101,7 +101,7 @@ npm run demo
 
 ## 验证与已知限制
 
-公开包运行 152 项自动测试，包含完整 20 小节模拟队列、三类选择题、题库迁移和考试填入。测试会模拟平台，不代表真实账号已完成 20 小节；本版尚未完成真实账号的整批验收。平台升级后兼容性也需重新核验。
+公开包包含 153 项自动测试，覆盖完整 20 小节模拟队列、三类选择题、题库迁移、考试填入和赞助面板。测试使用模拟页面，本版尚未用真实账号验收整批提交。平台升级后也需重新核验兼容性。
 
 脚本本身不读取账号密码或令牌，不主动上传题库；点击平台原生提交按钮会由平台发送实际作答记录。图片、公式、重复选项、未知题及冲突题不自动作答。使用者应遵守所在平台的使用和考核要求。
 
@@ -153,9 +153,11 @@ npm run demo
 
 ## 自愿赞助
 
-题库的整理、脚本的制作与适配，以及后续测试和维护，都花了不少时间和精力。如果这个项目帮你省下了时间，欢迎自愿赞助，请作者喝杯小甜水，也为后续维护添一份动力。
+如果这个小工具帮你省下了时间，欢迎请我喝杯奶茶！整理题库、核对答案、跟着平台更新维护脚本，都要花不少时间。哪怕是 **1 元**，也是对我继续维护的鼓励。❤️
 
-**赞助完全自愿，金额随意，不影响任何功能的使用。** 感谢每一份支持！不方便赞助也没关系，点一个 Star、反馈遇到的问题，或分享给有需要的人，同样是对项目的支持。
+**项目永久免费，赞助完全自愿，金额随意。** 点个 Star、告诉我哪道题需要更正，或把项目分享给同学，也都很有帮助。谢谢你！
+
+如果这里的图片加载慢，也可以点击脚本面板底部的「❤️ 支持作者」，直接查看随脚本打包的微信或支付宝收款码。
 
 | 微信赞助 | 支付宝赞助 |
 | :---: | :---: |

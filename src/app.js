@@ -11,7 +11,7 @@ import {createPracticeBank} from './practice-bank.js';
 import {createCourseBatch,courseBatchRoute} from './course-batch.js';
 import {createExamFiller,examFillSummary} from './exam-fill.js';
 
-export function mountAssistant(win, {demo=false,storage=win.localStorage,legacyStorage=null,referenceBank=null}={}) {
+export function mountAssistant(win, {demo=false,storage=win.localStorage,legacyStorage=null,referenceBank=null,supportImages=null}={}) {
   const doc=win.document;
   if(!demo && (win.location.hostname!=='jnlab.jiangnan.edu.cn'||win.location.protocol!=='https:'))return null;
   if(doc.getElementById('jnsa-host'))return null;
@@ -104,14 +104,30 @@ export function mountAssistant(win, {demo=false,storage=win.localStorage,legacyS
     *{box-sizing:border-box} .panel{width:365px;max-width:calc(100vw - 24px);max-height:80vh;display:flex;flex-direction:column;background:#fffefb;border:1px solid #d6e3dc;border-radius:18px;box-shadow:0 16px 54px #123c3526;overflow:hidden}
     header{background:#174f43;color:white;padding:15px 18px;display:flex;justify-content:space-between;align-items:center}h2{font-size:17px;margin:0}small{font-size:11px;opacity:.8}button,select,input{font:inherit}button{border:1px solid #bdd1c7;background:#f0f6f2;color:#174f43;border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{background:#ddece3}button:disabled{opacity:.5;cursor:default}header button{border:0;background:transparent;color:white}.body{padding:14px 16px;overflow:auto} .row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.muted{font-size:12px;color:#60776d}.message{padding:9px 12px;background:#edf5f0;border-bottom:1px solid #d6e3dc;font-size:12px;white-space:pre-wrap} .card{padding:12px 0;border-bottom:1px solid #e4eae5}.stem{font-weight:600;margin:5px 0;overflow-wrap:anywhere}.badge{display:inline-block;background:#e8f1ed;color:#246451;border-radius:5px;padding:1px 6px;font-size:11px}.warn{color:#95611c;background:#fff1d7}label{cursor:pointer}input[type=checkbox]{accent-color:#216950;margin-right:8px}.answer{white-space:pre-wrap;overflow-wrap:anywhere;color:#2d7058}summary{cursor:pointer;font-weight:600;margin:8px 0}.hidden{display:none}.empty{padding:16px 0;color:#667a72}footer{padding:10px 16px;background:#f4f5f0;font-size:11px;color:#6d7e74}progress{width:100%;accent-color:#26715c} .review{max-height:220px;overflow:auto}
     @media(max-width:850px){:host{left:12px;right:12px;bottom:12px}.panel{width:100%;max-width:none;max-height:44vh}header{padding:8px 14px}h2{font-size:15px}.body{padding:8px 14px}footer{padding:5px 14px}.message{padding:5px 12px}}
+    footer:not(.hidden){display:flex;align-items:center;gap:10px}footer span{flex:1}
+    footer button{flex:none;font-size:12px;font-weight:600;padding:5px 8px;color:#813847;border-color:#e8c6cb;background:#fff7f7}
+    footer button:hover,footer button[aria-expanded=true]{background:#fbe4e7}
+    .support{position:absolute;bottom:0;right:calc(100% + 12px);width:316px;max-height:calc(100vh - 40px);overflow:auto;text-align:center;padding:14px 18px;border:1px solid #d6e3dc;border-radius:18px;background:#fffefb;box-shadow:0 16px 54px #123c3526}
+    .support h3{font-size:16px;margin:0}.support p{margin:6px 0 10px;font-size:13px}.support .row{justify-content:center}
+    .support button{min-width:92px;padding:5px 12px;font-size:13px}.support [aria-pressed=true]{background:#174f43;color:white;border-color:#174f43}
+    .support img{display:block;width:100%;max-height:54vh;object-fit:contain;margin:10px auto;border-radius:8px}
+    .support a{font-size:12px;color:#216950;text-underline-offset:3px}
+    @media(max-width:850px){
+      .panel.support-open{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+      .panel.support-open .body,.panel.support-open .message{display:none}
+      .support{position:static;width:100%;max-height:none;border:0;box-shadow:none;border-radius:0}
+      .support img{max-width:280px}
+    }
   `;root.append(style);
   const el=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const panel=el('section',undefined,'panel');root.append(panel);
   const header=el('header');const heading=el('div');heading.append(el('h2','江南 · 学习助手'),el('small',demo?'演示环境 · 与真实数据隔离':`${storage.independent?'脚本独立存储':'网站存储'} · v${VERSION}`));header.append(heading);
   const minimize=el('button','收起');header.append(minimize);panel.append(header);
   const message=el('div',storageError||referenceError||'已就绪。打开课程、练习或考试页面开始。','message');message.setAttribute('role','status');panel.append(message);
-  const body=el('div',undefined,'body');panel.append(body);const footer=el('footer','分类练习可开启自动提交收录；题库保存在本浏览器。');panel.append(footer);
-  minimize.onclick=()=>{body.classList.toggle('hidden');message.classList.toggle('hidden');footer.classList.toggle('hidden');minimize.textContent=body.classList.contains('hidden')?'展开':'收起';};
+  const body=el('div',undefined,'body'),footer=el('footer'),footerNote=el('span');
+  footer.append(footerNote);panel.append(body,footer);
+  const closeSupport=supportImages?attachSupport(el,panel,footer,supportImages):null;
+  minimize.onclick=()=>{closeSupport?.();body.classList.toggle('hidden');message.classList.toggle('hidden');footer.classList.toggle('hidden');minimize.textContent=body.classList.contains('hidden')?'展开':'收起';};
   const status=msg=>{message.textContent=msg;};
   const save=(options)=>{if(storageError)throw new Error(storageError);const saved=bankStorage.save({version:1,records,history,completedCategories:[...completedCategories].map(([title,count])=>({title,count})),partialCategories:[...partialCategories.values()],...(categoriesInitialized?{selectedCategories:[...chosenCategories]}:{})},options);setRecords(saved.records);};
   const writeSelection=()=>{if(storageError)throw new Error(storageError);storage.setItem(selectionKey,JSON.stringify({version:1,selectedCategories:[...chosenCategories]}));};
@@ -687,9 +703,9 @@ export function mountAssistant(win, {demo=false,storage=win.localStorage,legacyS
     // Keep expanded bank controls stable while the user operates them.
     if(!force && root.activeElement && body.contains(root.activeElement))return;
     lastSignature=signature;const bankOpen=body.querySelector('.personal-bank')?.open,referenceOpen=body.querySelector('.reference-bank')?.open,courseBankOpen=body.querySelector('.course-bank')?.open;body.replaceChildren();
-    footer.textContent=(kind==='exam'?'考试辅助：填入答案后请核对，由你交卷。':paper?'整卷收录：保存题目 → 你提交练习 → 收录正确答案。':'分类练习可开启自动提交收录。')+(storage.independent?'题库使用脚本独立存储，请定期导出备份。':'题库在网站存储区，请定期备份。');
+    footerNote.textContent=(kind==='exam'?'考试辅助：填入答案后请核对，由你交卷。':paper?'整卷收录：保存题目 → 你提交练习 → 收录正确答案。':'分类练习可开启自动提交收录。')+(storage.independent?'题库使用脚本独立存储，请定期导出备份。':'题库在网站存储区，请定期备份。');
     renderCourseBatch();
-    if(courseBatch?.state().active){footer.textContent='正在处理课程小节，可随时暂停；请保持当前页面打开。';return;}
+    if(courseBatch?.state().active){footerNote.textContent='正在处理课程小节，可随时暂停；请保持当前页面打开。';return;}
     if(kind!=='exam')renderCategoryProgress();
     if(kind==='catalog')renderCatalog();else if(kind==='course')renderCourse();else if(kind==='practice'){if(collectionRoute(win.location.hash))renderCollection();if(paper)renderPaper(paper);renderQuestions(questions);}
     else if(kind==='exam')renderQuestions(questions,{exam:true});
@@ -722,4 +738,44 @@ export function mountAssistant(win, {demo=false,storage=win.localStorage,legacyS
   const timer=win.setInterval(()=>{try{refresh();}catch(e){status(`已暂停识别：${e.message}`);}},900);
   refresh(true);
   return {refresh:()=>refresh(true),destroy(){destroyed=true;courseBatch.destroy();examFiller.stop('助手已关闭，填入已停止。');stopPlayback();categoryCollector.stop();collector.stop();scheduler.destroy();win.clearInterval(timer);win.removeEventListener('hashchange',hashChange);unsubscribe();doc.removeEventListener('click',captureSubmit,true);doc.removeEventListener('change',capturePracticeSelection,true);doc.removeEventListener('submit',captureExamSubmit,true);doc.removeEventListener('click',captureCategoryOpen,true);host.remove();},getRecords:()=>structuredClone(records),getCategories:()=>structuredClone(categoryList())};
+}
+
+function attachSupport(el,panel,footer,images){
+  const toggle=el('button','❤️ 支持作者'),card=el('aside',undefined,'support hidden');
+  toggle.type='button';toggle.setAttribute('aria-controls','jnsa-support');toggle.setAttribute('aria-expanded','false');
+  card.id='jnsa-support';card.setAttribute('aria-label','自愿赞助');
+  panel.insertBefore(card,footer);footer.append(toggle);
+  function close(){
+    card.classList.add('hidden');panel.classList.remove('support-open');
+    toggle.setAttribute('aria-expanded','false');toggle.textContent='❤️ 支持作者';
+  }
+  function render(){
+    const methods=el('div',undefined,'row'),image=el('img'),link=el('a','在 GitHub 查看收款码 ↗');
+    link.href='https://github.com/Chuan-Cheng121518/jiangnan-safety-assistant#support';
+    link.target='_blank';link.rel='noopener noreferrer';
+    function select(button,key){
+      for(const item of methods.children)item.setAttribute('aria-pressed',String(item===button));
+      image.alt=button.textContent+'自愿赞助收款码';image.src=images[key];
+    }
+    for(const [key,name] of [['wechat','微信'],['alipay','支付宝']]){
+      const button=el('button',name);button.type='button';
+      button.onclick=()=>select(button,key);
+      methods.append(button);
+    }
+    card.append(el('h3','☕ 请作者喝杯奶茶'),el('p','整理题库、维护脚本需要时间。哪怕是 1 元，也是一份鼓励。谢谢你！'),methods,image,el('div','项目永久免费，赞助完全自愿。','muted'),link);
+    select(methods.firstElementChild,'wechat');
+  }
+  toggle.onclick=()=>{
+    if(!card.classList.contains('hidden'))return close();
+    if(!card.firstChild)render();
+    card.classList.remove('hidden');panel.classList.add('support-open');
+    toggle.setAttribute('aria-expanded','true');toggle.textContent='收起赞助';
+    card.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  };
+  panel.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!card.classList.contains('hidden')){
+      event.stopPropagation();close();toggle.focus();
+    }
+  });
+  return close;
 }

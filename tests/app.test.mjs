@@ -10,6 +10,30 @@ function environment(raw=null){
   const storage=new Map(raw?[['jnsa.bank.v1',raw]]:[]);window.localStorage={get length(){return storage.size;},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
   return {window,document,storage};
 }
+test('赞助仅按需显示，切换收款码和刷新不影响助手，收起后不自动重开',t=>{
+  const e=environment(),supportImages={wechat:'data:image/png;base64,YQ==',alipay:'data:image/jpeg;base64,Yg=='};
+  const app=mountAssistant(e.window,{supportImages});t.after(()=>app.destroy());
+  const root=e.document.querySelector('#jnsa-host').shadowRoot;
+  const toggle=root.querySelector('footer button'),card=root.getElementById('jnsa-support'),minimize=root.querySelector('header button');
+  const body=root.querySelector('.body'),original=body.textContent;
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(card.querySelector('img'),null);
+  toggle.click();
+  assert.equal(card.classList.contains('hidden'),false);
+  assert.equal(card.querySelector('img').src,supportImages.wechat);
+  card.querySelectorAll('button')[1].click();app.refresh();
+  assert.equal(card.querySelector('img').src,supportImages.alipay);
+  assert.equal(card.querySelector('[aria-pressed="true"]').textContent,'支付宝');
+  assert.equal(root.querySelector('footer button'),toggle);
+  assert.equal(toggle.getAttribute('aria-expanded'),'true');
+  const escape=new e.window.Event('keydown',{bubbles:true});escape.key='Escape';card.dispatchEvent(escape);
+  assert.ok(card.classList.contains('hidden'));
+  toggle.click();toggle.click();assert.ok(card.classList.contains('hidden'));
+  toggle.click();minimize.click();minimize.click();
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  assert.ok(card.classList.contains('hidden'));
+  assert.equal(body.textContent,original);
+});
 test('错误域名不开启，重复挂载被阻止',()=>{const e=environment();e.window.location.hostname='example.com';assert.equal(mountAssistant(e.window),null);e.window.location.hostname='jnlab.jiangnan.edu.cn';const app=mountAssistant(e.window);assert.ok(app);assert.equal(mountAssistant(e.window),null);app.destroy();});
 test('配套考核页支持保存并恢复上次选择',(t)=>{
   const e=environment();e.window.location.hash='#'+BASE+'learningCenter/learning/course-1/learningExaming?learningMaterialId=course-1&learningMaterialName=JCXL03';

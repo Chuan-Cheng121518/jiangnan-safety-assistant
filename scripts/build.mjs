@@ -7,6 +7,10 @@ import {createReferenceBank} from '../src/reference-bank.js';
 const root=new URL('../',import.meta.url);
 export async function buildUserscript({bank=null,demo=false}={}){
 if(bank)createReferenceBank(bank);
+const supportImages={
+  wechat:'data:image/png;base64,'+await readFile(new URL('assets/sponsor/wechat.png',root),'base64'),
+  alipay:'data:image/jpeg;base64,'+await readFile(new URL('assets/sponsor/alipay.jpg',root),'base64')
+};
 const sources=await Promise.all(['core','storage','managed-storage','scheduler','adapter','paper','collector','categories','reference-bank','practice-bank','course-batch','exam-fill','app'].map(name=>readFile(new URL(`src/${name}.js`,root),'utf8')));
 const metadata=`// ==UserScript==
 // @name         江南大学实验室安全学习助手
@@ -43,9 +47,9 @@ try {
 } catch(error) {
   managed={keys:()=>[],getItem(){throw error;},setItem(){throw error;}};
 }
-mountAssistant(window,{storage:managed,legacyStorage:window.localStorage,referenceBank:${snapshot}});
+mountAssistant(window,{supportImages,storage:managed,legacyStorage:window.localStorage,referenceBank:${snapshot}});
 `;
-return `${metadata}\n(()=>{\n'use strict';\n${body}\n${demo?`mountAssistant(window,{demo:true,referenceBank:${snapshot}});`:startup}\n})();\n`;
+return `${metadata}\n(()=>{\n'use strict';\n${body}\nconst supportImages=${JSON.stringify(supportImages)};\n${demo?`mountAssistant(window,{supportImages,demo:true,referenceBank:${snapshot}});`:startup}\n})();\n`;
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
